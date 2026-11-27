@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chart SDK · Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Page shell — same layout, bars and left tool panel as chart (1).html (.app, .mid, .panel, .top, .bot, .btn, .tools, .tb) */
+html,body{height:100%;margin:0}
+.app.csdk{height:100vh;height:100dvh;padding:var(--gap);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--gap);background:var(--bg);transition:background .3s}
+.mid{display:flex;gap:var(--gap);min-height:0}
+.panel{background:var(--panel);border:var(--bw) solid var(--bd);border-radius:var(--r);transition:background .3s,border-color .3s}
+.top{display:flex;align-items:center;gap:2px;padding:6px 8px;overflow-x:auto;scrollbar-width:none}
+.top::-webkit-scrollbar,.bot::-webkit-scrollbar{display:none}
+.bot{display:flex;align-items:center;gap:2px;padding:4px 8px;overflow-x:auto;scrollbar-width:none}
+.bot .btn{height:26px;padding:0 9px;font-size:12px}
+.sp{flex:1;min-width:8px}
+.sep{width:1px;height:16px;background:var(--line);margin:0 8px;flex:none}
+.btn{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:0;border-radius:5px;
+  background:none;color:var(--mut);cursor:pointer;white-space:nowrap;transition:color .2s linear;-webkit-tap-highlight-color:transparent;font:inherit}
+.btn:hover,.btn.on,.btn.act{color:var(--txt)}
+.btn.on{background:var(--pill)}
+.btn.sym{color:var(--txt);font-weight:600;letter-spacing:.01em}
+.btn.ic{width:30px;padding:0;justify-content:center}
+.btn:focus-visible,.tb:focus-visible{outline:1px solid var(--acc);outline-offset:-1px}
+button:focus:not(:focus-visible){outline:none}
+select.btn{appearance:none;-webkit-appearance:none}
+select.btn option{background:var(--panel);color:var(--txt)}
+/* Left tools */
+.tools{width:44px;flex:none;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;z-index:6}
+.tb{position:relative;z-index:1;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:5px;background:none;color:var(--mut);cursor:pointer;transition:color .2s linear;-webkit-tap-highlight-color:transparent}
+.tb:hover,.tb.on{color:var(--txt)}
+.tb.on{background:var(--pill)}
+.tb[data-tip]::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translate(-4px,-50%) scale(.94);transform-origin:0 50%;
+  background:var(--tipbg);color:var(--txt);border:var(--bw) solid var(--tipbd);box-shadow:var(--tipsh);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);
+  padding:5px 9px;border-radius:5px;font-size:11.5px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;
+  transition:opacity .1s linear,transform .14s var(--pop);z-index:30}
+.tb[data-tip]::before{content:"";position:absolute;left:calc(100% + 6.5px);top:50%;width:7px;height:7px;margin-top:-3.5px;background:var(--tipbg);
+  border:var(--bw) solid var(--tipbd);border-top:0;border-right:0;border-radius:0 0 0 1.5px;transform:rotate(45deg) scale(.4);opacity:0;pointer-events:none;
+  transition:opacity .1s linear,transform .14s var(--pop);z-index:31}
+.tb:hover::after{opacity:1;transform:translate(0,-50%);transition-delay:.4s}
+.tb:hover::before{opacity:1;transform:rotate(45deg);transition-delay:.4s}
+.tline{width:18px;height:1px;background:var(--line);margin:5px 0;flex:none}
+.tools .grow{flex:1}
+#eyeBtn .slash{opacity:0}#eyeBtn.off .slash{opacity:1}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.app[data-theme="light"] svg.i{stroke-width:1.3}
+#box{flex:1;min-width:0}
+#liveBtn.on{color:var(--up)}
+#stat{color:var(--mut);font-size:11.5px;padding:0 8px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app csdk" id="app" data-theme="dark">
+  <header class="top panel">
+    <select class="btn sym" id="sym" aria-label="Symbol"></select>
+    <span class="sep"></span>
+    <div id="tfs"></div>
+    <span class="sep"></span>
+    <button class="btn ic on" id="liveBtn" title="Stop live" aria-pressed="true"></button>
+    <span class="sp"></span>
+    <button class="btn" id="plBtn">+ Price line</button>
+    <button class="btn" id="saveBtn">Save</button>
+    <button class="btn" id="loadBtn">Restore</button>
+    <button class="btn" id="shotBtn">Screenshot</button>
+    <button class="btn" id="theme">Light</button>
+  </header>
+  <div class="mid">
+    <aside class="panel tools" id="tools"></aside>
+    <div id="box"></div>
+  </div>
+  <footer class="panel bot">
+    <span id="stat"></span>
+    <span class="sp"></span>
+    <button class="btn" id="undoBtn">Undo</button>
+  </footer>
+</div>
+
+<script src="../dist/chart-sdk.js"></script>
+<script>
+const { createChart, DemoFeed, SYMBOLS, TIMEFRAMES, icon, fmtP } = ChartSDK;
+const $ = s => document.querySelector(s);
+
+let sym = SYMBOLS[0], tf = TIMEFRAMES[0][1];             // BTCUSD 1m, so new bars arrive every minute
+const chart = createChart($('#box'), { theme: 'dark', symbol: sym, timeframe: tf, datafeed: new DemoFeed() });
+window.chart = chart;
+
+// symbol + timeframe → the datafeed reloads and re-subscribes
+$('#sym').innerHTML = SYMBOLS.map((s, i) => `<option value="${i}">${s.s}</option>`).join('');
+$('#sym').onchange = e => { sym = SYMBOLS[+e.target.value]; chart.setSymbol(sym, tf); };
+$('#tfs').innerHTML = TIMEFRAMES.map(([l, ms]) => `<button class="btn${ms === tf ? ' on' : ''}" data-tf="${ms}">${l}</button>`).join('');
+$('#tfs').onclick = e => { const b = e.target.closest('[data-tf]'); if(!b) return; tf = +b.dataset.tf; document.querySelectorAll('#tfs .btn').forEach(x => x.classList.toggle('on', x === b)); chart.setSymbol(sym, tf); };
+
+// live on / off
+$('#liveBtn').innerHTML = icon('live', 'i');
+$('#liveBtn').onclick = () => {
+  const on = !chart.isLive(); chart.setLive(on);
+  $('#liveBtn').classList.toggle('on', on); $('#liveBtn').title = on ? 'Stop live' : 'Start live'; $('#liveBtn').setAttribute('aria-pressed', on);
+};
+chart.on('tick', b => { $('#stat').textContent = `${sym.s}  ${fmtP(b.c, sym.dec)}  ·  ${chart.getDrawings().length} drawings`; });
+
+// left tool panel (same order + labels as the source)
+const TOOLS = [['cursor','Cursor'],null,['trend','Trend line'],['hline','Horizontal line'],['vline','Vertical line'],['rect','Rectangle'],['fib','Fib retracement'],['measure','Measure'],null];
+$('#tools').innerHTML = TOOLS.map(t => t ? `<button class="tb" data-tool="${t[0]}" data-tip="${t[1]}">${icon(t[0], 'i')}</button>` : '<span class="tline"></span>').join('') +
+  `<button class="tb" id="magBtn" data-tip="Magnet">${icon('magnet', 'i')}</button>` +
+  `<button class="tb" id="eyeBtn" data-tip="Hide drawings">${icon('eye', 'i')}</button>` +
+  `<span class="grow"></span><button class="tb" id="clearBtn" data-tip="Remove all drawings">${icon('trash', 'i')}</button>`;
+$('#tools').onclick = e => {
+  const b = e.target.closest('.tb'); if(!b) return;
+  if(b.dataset.tool) chart.setTool(b.dataset.tool);
+  else if(b.id === 'magBtn'){ chart.setMagnet(!chart.getMagnet()); b.classList.toggle('on', chart.getMagnet()); }
+  else if(b.id === 'eyeBtn'){ chart.setDrawingsHidden(!chart.areDrawingsHidden()); b.classList.toggle('off', chart.areDrawingsHidden()); }
+  else if(b.id === 'clearBtn') chart.clearDrawings();
+};
+const markTool = t => { document.querySelectorAll('#tools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); $('#eyeBtn').classList.toggle('off', chart.areDrawingsHidden()); };
+chart.on('toolchange', markTool); markTool('cursor');
+$('#undoBtn').onclick = () => chart.undo();
+
+// a price line at the current price (drag-free primitive; alerts / positions build on it)
+let plN = 0;
+$('#plBtn').onclick = () => {
+  const d = chart.getData(), p = d[d.length - 1].c, cols = ['#f0b429', '#4fc3d9', '#b393ff', '#2fb58a'];
+  chart.addPriceLine({ price: p, color: cols[plN++ % cols.length], label: 'Level ' + plN });
+};
+
+// state: the host decides where to keep it — here, this browser's localStorage
+$('#saveBtn').onclick = () => { localStorage.setItem('csdk-demo-state', JSON.stringify(chart.getState())); chart.legend.toast('State saved'); };
+$('#loadBtn').onclick = () => { const s = localStorage.getItem('csdk-demo-state'); if(s) chart.setState(JSON.parse(s)); syncShell(); };
+
+// screenshot
+$('#shotBtn').onclick = () => { const a = document.createElement('a'); a.href = chart.screenshot(); a.download = sym.s + '.png'; a.click(); };
+
+// dark / light
+$('#theme').onclick = () => { chart.setTheme(chart.getTheme().theme === 'dark' ? 'light' : 'dark'); syncShell(); };
+function syncShell(){
+  const t = chart.getTheme(); $('#app').dataset.theme = t.theme; if(t.ui) $('#app').dataset.ui = t.ui; else delete $('#app').dataset.ui;
+  $('#theme').textContent = t.theme === 'dark' ? 'Light' : 'Dark';
+  $('#magBtn').classList.toggle('on', chart.getMagnet()); markTool(chart.getTool());
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+/* Chart SDK tokens — copied verbatim from chart (1).html, scoped from :root to .csdk.
+   Only the shell changes with the theme. Candle colours are identical in light and dark. */
+.csdk{
+  --up:#089981; --dn:#f23645;          /* TradingView's default candle green / red */
+  --buy:#26a07b; --sell:#d94a61;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --ease2:cubic-bezier(.16,1,.3,1);
+  --pop:cubic-bezier(.34,1.56,.64,1);   /* tiny overshoot for tooltips */
+  --r:5px; --gap:3px; --bw:1px;
+  --sellBg:color-mix(in srgb,var(--sell) 15%,transparent); --buyBg:color-mix(in srgb,var(--buy) 15%,transparent);
+}
+.csdk[data-theme="dark"]{
+  --bg:#0f1013; --panel:#050505; --panel2:#0a0a0b;
+  --bd:#1c1f26; --bd2:#262a33; --tipbg:rgba(21,23,29,.94); --tipbd:rgba(255,255,255,.11); --tipsh:0 10px 24px -10px rgba(0,0,0,.8); --glass:rgba(10,10,12,.74); --sellT:#f27a8c; --buyT:#4cc9a0;
+  --sx-c:#5d636e; --sx-s:#7fd1a8; --sx-n:#f0a35e; --sx-k:#c3a6ff; --sx-l:#f0a35e; --sx-v:#6fcfe0; --sx-f:#8fa8ff; --sx-o:#9aa3b2; --sx-x:#e9c46a; --sx-sel:rgba(143,168,255,.26);
+  --line:rgba(255,255,255,.085); --line2:rgba(255,255,255,.16);
+  --txt:#e9ebef; --mut:#80868f; --dim:#4b5059;
+  --hl:rgba(255,255,255,.065); --pill:rgba(255,255,255,.05); --selb:rgba(255,255,255,.2);
+  --grid:rgba(255,255,255,.04); --cross:rgba(255,255,255,.34);
+  --lbl:#1b1e24; --lbltx:#f1f3f6; --acc:#8fa8ff; --shadow:0 14px 40px rgba(0,0,0,.7);
+}
+.csdk[data-theme="light"]{
+  --bg:#e3e6eb; --panel:#ffffff; --panel2:#ffffff;
+  --bd:#d9dde4; --bd2:#cdd2da; --tipbg:rgba(255,255,255,.96); --tipbd:rgba(20,23,28,.13); --tipsh:0 10px 24px -10px rgba(20,23,28,.28); --glass:rgba(255,255,255,.84); --sellT:#c63c53; --buyT:#1b8763;
+  --sx-c:#8a929e; --sx-s:#1f8a5b; --sx-n:#c2570c; --sx-k:#7c3aed; --sx-l:#c2570c; --sx-v:#0e7490; --sx-f:#3b5bdb; --sx-o:#5b6472; --sx-x:#a16207; --sx-sel:rgba(59,91,219,.18);
+  --line:#e2e5ea; --line2:#c9cfd8;
+  --txt:#07090c; --mut:#363d48; --dim:#6a7280;
+  --hl:rgba(20,23,28,.07); --pill:rgba(20,23,28,.05); --selb:rgba(20,23,28,.24);
+  --grid:rgba(20,23,28,.055); --cross:rgba(20,23,28,.4);
+  --lbl:#1a1d23; --lbltx:#fff; --acc:#3b5bdb; --shadow:0 14px 40px rgba(20,23,28,.14);
+}
+.csdk[data-theme="dark"][data-ui="graphite"]{--bg:#1a1c21; --panel:#1a1c21; --panel2:#1f2127; --line:#2a2c30; --line2:#3b3d44; --bd:#35373d; --bd2:#3b3d44; --txt:#d8dee9; --mut:#959aa5; --dim:#6e737d; --hl:rgba(255,255,255,.087); --pill:rgba(255,255,255,.052); --grid:rgba(255,255,255,.035); --cross:#868b96; --lbl:#3b3d44; --lbltx:#d8dee9; --acc:#d97757; --glass:rgba(26,28,33,.86); --tipbg:rgba(31,33,39,.97); --tipbd:rgba(255,255,255,.09); --selb:rgba(0,0,0,0); --tipsh:0 10px 24px -10px rgba(0,0,0,.85); --shadow:0 14px 40px rgba(0,0,0,.6)}
+.csdk[data-theme="dark"][data-ui="orchid"]{--bg:#16131b; --panel:#16131b; --panel2:#1c1823; --line:#26212f; --line2:#352e40; --bd:#2d2738; --bd2:#372f43; --txt:#e7e2ee; --mut:#9d94ab; --dim:#6c6479; --hl:rgba(235,225,250,.07); --pill:rgba(235,225,250,.045); --grid:rgba(235,225,250,.03); --cross:#7d7490; --lbl:#2f2839; --lbltx:#e7e2ee; --acc:#b49cf5; --glass:rgba(22,19,27,.86); --tipbg:rgba(29,24,36,.97); --tipbd:rgba(235,225,250,.1); --selb:rgba(0,0,0,0); --tipsh:0 10px 24px -10px rgba(0,0,0,.85); --shadow:0 14px 40px rgba(0,0,0,.6)}
+.csdk[data-theme="dark"][data-ui="obsidian"]{--bg:#111111; --panel:#111111; --panel2:#171717; --line:#222222; --line2:#333333; --bd:#2a2a2a; --bd2:#343434; --txt:#ece8df; --mut:#9c978d; --dim:#6b675f; --hl:rgba(255,250,235,.07); --pill:rgba(255,250,235,.045); --grid:rgba(255,250,235,.03); --cross:#7f7a70; --lbl:#2c2b28; --lbltx:#ece8df; --acc:#e3c07a; --glass:rgba(17,17,17,.86); --tipbg:rgba(23,23,23,.97); --tipbd:rgba(255,250,235,.1); --selb:rgba(0,0,0,0); --tipsh:0 10px 24px -10px rgba(0,0,0,.85); --shadow:0 14px 40px rgba(0,0,0,.6)}
+.csdk[data-theme="light"][data-ui="paper"]{--bg:#f3efe7; --panel:#f3efe7; --panel2:#faf8f3; --line:#e2dccf; --line2:#cfc7b6; --bd:#ddd6c8; --bd2:#d2cab9; --txt:#1f1d1a; --mut:#6f685c; --dim:#9b9384; --hl:rgba(31,29,26,.06); --pill:rgba(31,29,26,.045); --grid:rgba(31,29,26,.05); --cross:#8c8475; --lbl:#1f1d1a; --lbltx:#f3efe7; --acc:#2b59c3; --glass:rgba(250,248,243,.9); --tipbg:rgba(250,248,243,.98); --tipbd:rgba(31,29,26,.12); --selb:rgba(0,0,0,0); --tipsh:0 10px 24px -10px rgba(40,45,60,.22); --shadow:0 14px 40px rgba(40,45,60,.14)}
+.csdk[data-theme="light"][data-ui="porcelain"]{--bg:#f3f5f8; --panel:#f3f5f8; --panel2:#ffffff; --line:#e3e7ed; --line2:#ccd3dd; --bd:#dde2e9; --bd2:#d0d7e1; --txt:#161b26; --mut:#5f6b7d; --dim:#95a0b0; --hl:rgba(22,27,38,.06); --pill:rgba(22,27,38,.045); --grid:rgba(22,27,38,.05); --cross:#8a95a6; --lbl:#161b26; --lbltx:#f3f5f8; --acc:#4f5bd5; --glass:rgba(255,255,255,.9); --tipbg:rgba(255,255,255,.98); --tipbd:rgba(22,27,38,.12); --selb:rgba(0,0,0,0); --tipsh:0 10px 24px -10px rgba(40,45,60,.22); --shadow:0 14px 40px rgba(40,45,60,.14)}
+.csdk[data-theme="dark"][data-ui="halloween"]{--bg:#120d16; --panel:#120d16; --panel2:#19121e; --line:#241a2b; --line2:#35273e; --bd:#2c2034; --bd2:#38293f; --txt:#f2e6d8; --mut:#a8939f; --dim:#6f5f6c;
+  --hl:rgba(255,200,150,.07); --pill:rgba(255,200,150,.045); --grid:rgba(255,200,150,.03); --cross:#8a6f8f; --lbl:#2e2036; --lbltx:#f2e6d8; --acc:#ff8a1f;
+  --glass:rgba(18,13,22,.86); --tipbg:rgba(25,18,30,.97); --tipbd:rgba(255,200,150,.12); --selb:rgba(0,0,0,0); --tipsh:0 10px 24px -10px rgba(0,0,0,.85); --shadow:0 14px 40px rgba(0,0,0,.6)}
+.csdk[data-theme="dark"][data-ui="xmas"]{--bg:#0b1311; --panel:#0b1311; --panel2:#101a17; --line:#18241f; --line2:#24352e; --bd:#1d2b26; --bd2:#263830; --txt:#eef3ee; --mut:#93a69c; --dim:#5f7268;
+  --hl:rgba(220,245,230,.07); --pill:rgba(220,245,230,.045); --grid:rgba(220,245,230,.03); --cross:#6f8a7d; --lbl:#1f2f29; --lbltx:#eef3ee; --acc:#ef5350;
+  --glass:rgba(11,19,17,.86); --tipbg:rgba(16,26,23,.97); --tipbd:rgba(220,245,230,.11); --selb:rgba(0,0,0,0); --tipsh:0 10px 24px -10px rgba(0,0,0,.85); --shadow:0 14px 40px rgba(0,0,0,.6)}
+.csdk[data-theme="dark"][data-ui="crimson"]{--bg:#000; --panel:#030000; --panel2:#070101; --line:#220909; --line2:#341111; --bd:#230a0a; --bd2:#311010; --txt:#f3e6e3; --mut:#b08c88; --dim:#6f4e4b;
+  --hl:rgba(255,120,110,.07); --pill:rgba(255,120,110,.045); --grid:rgba(255,120,110,.03); --cross:#8a5a56; --lbl:#2e0f0f; --lbltx:#f3e6e3; --acc:#ff4d4d;
+  --glass:rgba(6,1,1,.86); --tipbg:rgba(10,2,2,.97); --tipbd:rgba(255,120,110,.13); --selb:rgba(0,0,0,0); --tipsh:0 10px 24px -10px rgba(0,0,0,.9); --shadow:0 14px 40px rgba(0,0,0,.8)}
+.csdk{--cw:1px}
+/* Hairline borders on high-density screens (one device pixel), a touch brighter so they still read */
+@media (min-resolution:2dppx){
+  .csdk{--bw:.5px}
+  .csdk[data-theme="dark"]{--bd:#2a2e37; --bd2:#343944}
+  .csdk[data-theme="light"]{--bd:#c9ced7; --bd2:#bfc5cf}
+}
+
+/* Readability: in dark mode (every dark terminal theme too) text and icons are pure white.
+   Placed last so it wins over the theme blocks above. Opt out per chart with createChart(el, {contrast: 'normal'}). */
+/* Matte Black: flat, low-sheen near-black surfaces */
+.csdk[data-theme="dark"][data-ui="matte"]{--bg:#000000; --panel:#000000; --panel2:#070707; --line:#101010; --line2:#1c1c1c; --bd:#151515; --bd2:#1f1f1f; --hl:rgba(255,255,255,.06); --pill:rgba(255,255,255,.04); --grid:rgba(255,255,255,.028); --cross:#6e6e73; --lbl:#1c1c1c; --lbltx:#f5f5f7; --acc:#d4d4d8; --glass:rgba(0,0,0,.92); --tipbg:rgba(10,10,10,.97); --tipbd:rgba(255,255,255,.08); --selb:rgba(0,0,0,0); --tipsh:0 10px 24px -10px rgba(0,0,0,.85); --shadow:0 14px 40px rgba(0,0,0,.55); --txt:#ececee; --mut:#a1a1a6; --dim:#6e6e73}
+.csdk[data-theme="dark"]:not([data-contrast="normal"]){--txt:#ffffff; --mut:#ffffff; --dim:#ffffff}

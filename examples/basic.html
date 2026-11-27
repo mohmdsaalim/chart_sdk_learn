@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chart SDK · Basic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Page shell — same layout + top-bar button styles as chart (1).html (.app, .panel, .top, .btn, .sep) */
+html,body{height:100%;margin:0}
+.app.csdk{height:100vh;height:100dvh;padding:var(--gap);display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--gap);background:var(--bg);transition:background .3s}
+.panel{background:var(--panel);border:var(--bw) solid var(--bd);border-radius:var(--r);transition:background .3s,border-color .3s}
+.top{display:flex;align-items:center;gap:2px;padding:6px 8px;overflow-x:auto;scrollbar-width:none}
+.top::-webkit-scrollbar{display:none}
+.sp{flex:1;min-width:8px}
+.sep{width:1px;height:16px;background:var(--line);margin:0 8px;flex:none}
+.btn{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:0;border-radius:5px;
+  background:none;color:var(--mut);cursor:pointer;white-space:nowrap;transition:color .2s linear;-webkit-tap-highlight-color:transparent;font:inherit}
+.btn:hover,.btn.on,.btn.act{color:var(--txt)}
+.btn.on{background:var(--pill)}
+.btn.sym{color:var(--txt);font-weight:600;letter-spacing:.01em}
+.btn:focus-visible{outline:1px solid var(--acc);outline-offset:-1px}
+button:focus:not(:focus-visible){outline:none}
+select.btn{appearance:none;-webkit-appearance:none;padding-right:10px}
+select.btn option{background:var(--panel);color:var(--txt)}
+#box{min-height:0}
+</style>
+</head>
+<body>
+<div class="app csdk" id="app" data-theme="dark">
+  <header class="top panel">
+    <select class="btn sym" id="sym" aria-label="Symbol"></select>
+    <span class="sep"></span>
+    <div id="tfs"></div>
+    <span class="sep"></span>
+    <div id="types"></div>
+    <span class="sp"></span>
+    <select class="btn" id="look" aria-label="Look"></select>
+    <button class="btn" id="theme">Light</button>
+  </header>
+  <div id="box"></div>
+</div>
+
+<script src="../dist/chart-sdk.js"></script>
+<script>
+const { createChart, generateBars, SYMBOLS, TIMEFRAMES, PRESETS } = ChartSDK;
+const $ = s => document.querySelector(s);
+
+let sym = SYMBOLS[0], tf = TIMEFRAMES[5][1];          // BTCUSD 1D — the source's start-up chart
+const chart = createChart($('#box'), { theme: 'dark', type: 'candles', symbol: sym, timeframe: tf });
+chart.setData(generateBars(sym, tf));
+window.chart = chart;                                  // poke at it from the console
+
+// symbol + timeframe
+$('#sym').innerHTML = SYMBOLS.map((s, i) => `<option value="${i}">${s.s}</option>`).join('');
+$('#sym').onchange = e => { sym = SYMBOLS[+e.target.value]; load(); };
+$('#tfs').innerHTML = TIMEFRAMES.map(([l, ms]) => `<button class="btn${ms === tf ? ' on' : ''}" data-tf="${ms}">${l}</button>`).join('');
+$('#tfs').onclick = e => { const b = e.target.closest('[data-tf]'); if(!b) return; tf = +b.dataset.tf; mark('#tfs', b); load(); };
+function load(){ chart.setSymbol(sym, tf).setData(generateBars(sym, tf)); }
+
+// chart type
+const TYPES = [['candles','Candles'],['hollow','Hollow'],['bars','Bars'],['line','Line'],['area','Area']];
+$('#types').innerHTML = TYPES.map(([t, l]) => `<button class="btn${t === 'candles' ? ' on' : ''}" data-t="${t}">${l}</button>`).join('');
+$('#types').onclick = e => { const b = e.target.closest('[data-t]'); if(!b) return; chart.setType(b.dataset.t); mark('#types', b); };
+const mark = (sel, b) => document.querySelectorAll(sel + ' .btn').forEach(x => x.classList.toggle('on', x === b));
+
+// looks + dark / light (the page shell follows the chart)
+$('#look').innerHTML = PRESETS.map(p => `<option>${p[0]}</option>`).join('');
+$('#look').onchange = e => { chart.applyPreset(e.target.value); syncShell(); };
+$('#theme').onclick = () => { const t = chart.getTheme(); chart.setTheme(t.theme === 'dark' ? 'light' : 'dark'); syncShell(); };
+function syncShell(){
+  const t = chart.getTheme(), app = $('#app');
+  app.dataset.theme = t.theme; if(t.ui) app.dataset.ui = t.ui; else delete app.dataset.ui;
+  $('#theme').textContent = t.theme === 'dark' ? 'Light' : 'Dark';
+}
+</script>
+</body>
+</html>

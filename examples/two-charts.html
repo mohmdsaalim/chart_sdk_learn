@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chart SDK · Two charts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Two independent charts on one page: different symbols, themes, indicators and drawings. No globals are shared. */
+html,body{height:100%;margin:0}
+.app.csdk{height:100vh;height:100dvh;padding:var(--gap);display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--gap);background:var(--bg)}
+.panel{background:var(--panel);border:var(--bw) solid var(--bd);border-radius:var(--r)}
+.top{display:flex;align-items:center;gap:2px;padding:6px 8px;overflow-x:auto}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;height:30px;padding:0 10px;border:0;border-radius:5px;background:none;color:var(--mut);cursor:pointer;font:inherit;white-space:nowrap}
+.btn:hover{color:var(--txt)}
+.btn.sym{color:var(--txt);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);min-height:0}
+@media (max-width:800px){.grid{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+.grid>div{min-width:0;min-height:0}
+</style>
+</head>
+<body>
+<div class="app csdk" data-theme="dark">
+  <header class="top panel">
+    <span class="btn sym">Two charts</span>
+    <span class="sp"></span>
+    <button class="btn" id="addBtn">Trend line on the left only</button>
+    <button class="btn" id="killBtn">Destroy the right chart</button>
+  </header>
+  <div class="grid"><div id="left"></div><div id="right"></div></div>
+</div>
+
+<script src="../dist/chart-sdk.js"></script>
+<script>
+const { createChart, DemoFeed, SYMBOLS } = ChartSDK;
+const feed = new DemoFeed();                               // one feed can serve many charts
+
+const left = createChart(document.getElementById('left'), {
+  theme: 'dark', symbol: SYMBOLS[0], timeframe: 60e3, datafeed: feed,
+  indicators: { vol: true, sma: true, bb: true }
+});
+const right = createChart(document.getElementById('right'), {
+  ui: 'graphite', symbol: SYMBOLS[1], timeframe: 3e5, type: 'area', datafeed: feed,
+  indicators: { vol: true, sma: false, rsi: true }
+});
+window.left = left; window.right = right;
+
+document.getElementById('addBtn').onclick = () => {
+  const d = left.getData(), a = d[d.length - 80], b = d[d.length - 10];
+  left.addDrawing({ type: 'trend', a: { t: a.t, p: a.l }, b: { t: b.t, p: b.h } });
+};
+document.getElementById('killBtn').onclick = e => { right.destroy(); e.currentTarget.disabled = true; e.currentTarget.textContent = 'Right chart destroyed'; };
+</script>
+</body>
+</html>

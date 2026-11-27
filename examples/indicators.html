@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chart SDK · Indicators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Page shell — same layout + bar styles as chart (1).html (.app, .panel, .top, .bot, .btn, .sep) */
+html,body{height:100%;margin:0}
+.app.csdk{height:100vh;height:100dvh;padding:var(--gap);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--gap);background:var(--bg);transition:background .3s}
+.panel{background:var(--panel);border:var(--bw) solid var(--bd);border-radius:var(--r);transition:background .3s,border-color .3s}
+.top{display:flex;align-items:center;gap:2px;padding:6px 8px;overflow-x:auto;scrollbar-width:none}
+.top::-webkit-scrollbar,.bot::-webkit-scrollbar{display:none}
+.bot{display:flex;align-items:center;gap:2px;padding:4px 8px;overflow-x:auto;scrollbar-width:none}
+.bot .btn{height:26px;padding:0 9px;font-size:12px}
+.sp{flex:1;min-width:8px}
+.sep{width:1px;height:16px;background:var(--line);margin:0 8px;flex:none}
+.btn{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:0;border-radius:5px;
+  background:none;color:var(--mut);cursor:pointer;white-space:nowrap;transition:color .2s linear;-webkit-tap-highlight-color:transparent;font:inherit}
+.btn:hover,.btn.on,.btn.act{color:var(--txt)}
+.btn.on{background:var(--pill)}
+.btn.sym{color:var(--txt);font-weight:600;letter-spacing:.01em}
+.btn:focus-visible{outline:1px solid var(--acc);outline-offset:-1px}
+button:focus:not(:focus-visible){outline:none}
+select.btn{appearance:none;-webkit-appearance:none}
+select.btn option{background:var(--panel);color:var(--txt)}
+.btn i.dot{width:6px;height:6px;border-radius:50%}
+#box{min-height:0}
+#evt{color:var(--mut);font-size:11.5px;padding:0 8px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app csdk" id="app" data-theme="dark">
+  <header class="top panel">
+    <select class="btn sym" id="sym" aria-label="Symbol"></select>
+    <span class="sep"></span>
+    <div id="tfs"></div>
+    <span class="sep"></span>
+    <div id="inds"></div>
+    <span class="sep"></span>
+    <select class="btn" id="scr" aria-label="Add script"><option value="">+ Script</option></select>
+    <span class="sp"></span>
+    <button class="btn" id="theme">Light</button>
+  </header>
+  <div id="box"></div>
+  <footer class="panel bot" id="bot">
+    <button class="btn" data-r="86400000">1D</button>
+    <button class="btn" data-r="432000000">5D</button>
+    <button class="btn" data-r="2592000000">1M</button>
+    <button class="btn" data-r="7776000000">3M</button>
+    <button class="btn" data-r="15552000000">6M</button>
+    <button class="btn" data-r="31536000000">1Y</button>
+    <button class="btn" data-r="0">All</button>
+    <span class="sp"></span>
+    <span id="evt"></span>
+    <button class="btn" id="logBtn">log</button>
+  </footer>
+</div>
+
+<script src="../dist/chart-sdk.js"></script>
+<script>
+const { createChart, generateBars, SYMBOLS, TIMEFRAMES, SCRIPT_EXAMPLES, INDICATOR_DEFAULTS, fmtP } = ChartSDK;
+const $ = s => document.querySelector(s);
+
+let sym = SYMBOLS[0], tf = TIMEFRAMES[5][1];
+const chart = createChart($('#box'), { theme: 'dark', symbol: sym, timeframe: tf, indicators: { vol: true, sma: true, bb: true, rsi: true } });
+chart.setData(generateBars(sym, tf));
+window.chart = chart;
+
+// symbol + timeframe
+$('#sym').innerHTML = SYMBOLS.map((s, i) => `<option value="${i}">${s.s}</option>`).join('');
+$('#sym').onchange = e => { sym = SYMBOLS[+e.target.value]; load(); };
+$('#tfs').innerHTML = TIMEFRAMES.map(([l, ms]) => `<button class="btn${ms === tf ? ' on' : ''}" data-tf="${ms}">${l}</button>`).join('');
+$('#tfs').onclick = e => { const b = e.target.closest('[data-tf]'); if(!b) return; tf = +b.dataset.tf; mark('#tfs', b); load(); };
+function load(){ chart.setSymbol(sym, tf).setData(generateBars(sym, tf)); }
+const mark = (sel, b) => document.querySelectorAll(sel + ' .btn').forEach(x => x.classList.toggle('on', x === b));
+
+// indicator toggles (the legend's eye / trash work too)
+const NAMES = { vol: 'Volume', sma: 'SMA', ema: 'EMA', bb: 'BB', rsi: 'RSI' };
+function renderInds(){
+  const on = chart.getIndicators();
+  $('#inds').innerHTML = Object.keys(NAMES).map(k => {
+    const col = k === 'vol' ? 'linear-gradient(135deg,#089981 50%,#f23645 50%)' : INDICATOR_DEFAULTS[k].col;
+    return `<button class="btn${on[k] ? ' on' : ''}" data-i="${k}"><i class="dot" style="background:${col}"></i>${NAMES[k]}</button>`;
+  }).join('');
+}
+$('#inds').onclick = e => { const b = e.target.closest('[data-i]'); if(!b) return; const k = b.dataset.i; chart.getIndicators()[k] ? chart.removeIndicator(k) : chart.setIndicator(k); };
+chart.on('indicators', renderInds); renderInds();
+
+// scripts: the source's three examples
+$('#scr').innerHTML += Object.keys(SCRIPT_EXAMPLES).map(n => `<option>${n}</option>`).join('');
+$('#scr').onchange = e => { const n = e.target.value; if(n) chart.runScript(SCRIPT_EXAMPLES[n], { id: n, name: n }); e.target.value = ''; };
+chart.on('legendaction', a => console.log('legend action', a));
+
+// range presets + log scale (source bottom bar)
+$('#bot').onclick = e => { const b = e.target.closest('[data-r]'); if(b) chart.setVisibleRange(+b.dataset.r); };
+$('#logBtn').onclick = e => { chart.setLogScale(!chart.getLogScale()); e.currentTarget.classList.toggle('on', chart.getLogScale()); };
+
+// events
+chart.on('crosshair', h => { $('#evt').textContent = h && h.price != null ? `crosshair · bar ${h.index} · ${fmtP(h.price, sym.dec)}` : ''; });
+chart.on('click', h => console.log('click', h));
+chart.on('rangechange', r => { if(r) $('#evt').textContent = `bars ${r.from}–${r.to}`; });
+
+// dark / light
+$('#theme').onclick = () => {
+  const t = chart.getTheme().theme === 'dark' ? 'light' : 'dark';
+  chart.setTheme(t); $('#app').dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light' : 'Dark';
+};
+</script>
+</body>
+</html>

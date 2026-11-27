@@ -1,0 +1,89 @@
+/* Hand-written overrides on top of the source stylesheet (appended after it, so they win). */
+
+/* Readability: in dark mode (every dark terminal theme too) text and icons are pure white.
+   Opt out with <html data-contrast="normal">. */
+/* Matte Black theme: flat, low-sheen near-black surfaces, soft silver accent. Candle colours are left alone. */
+:root[data-theme="dark"][data-ui="matte"]{--bg:#000000; --panel:#000000; --panel2:#070707; --line:#101010; --line2:#1c1c1c; --bd:#151515; --bd2:#1f1f1f; --hl:rgba(255,255,255,.06); --pill:rgba(255,255,255,.04); --grid:rgba(255,255,255,.028); --cross:#6e6e73; --lbl:#1c1c1c; --lbltx:#f5f5f7; --acc:#d4d4d8; --glass:rgba(0,0,0,.92); --tipbg:rgba(10,10,10,.97); --tipbd:rgba(255,255,255,.08); --selb:rgba(0,0,0,0); --tipsh:0 10px 24px -10px rgba(0,0,0,.85); --shadow:0 14px 40px rgba(0,0,0,.55); --txt:#ececee; --mut:#a1a1a6; --dim:#6e6e73}
+:root[data-theme="dark"][data-ui="matte"] .slide>.pill{background:#1c1c1c;box-shadow:none}
+:root[data-theme="dark"][data-ui="matte"] .tb.on,:root[data-theme="dark"][data-ui="matte"] .btn.on{color:#ffffff}
+
+/* Matte Black only: a fine, still film grain over the whole terminal gives the black a matte finish
+   (it never takes clicks and sits under the loading screen). Other themes have no grain. */
+:root[data-theme="dark"][data-ui="matte"] body::after{content:'';position:fixed;inset:0;z-index:2147482000;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.2 0 0 0 -0.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px 200px;opacity:.13}
+
+:root[data-theme="dark"]:not([data-contrast="normal"]){--txt:#ffffff; --mut:#ffffff; --dim:#ffffff}
+
+/* ───────── Alerts & notifications panel (right rail) ───────── */
+.dp.an{position:relative}
+/* Alerts | Log segmented switch, with a sliding pill */
+.an-seg{position:relative;display:flex;margin:12px 12px 8px;padding:3px;height:36px;border-radius:9px;background:color-mix(in srgb,var(--txt) 11%,transparent);flex:none}
+.an-seg button{position:relative;z-index:1;flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;border-radius:7px;transition:color .2s linear}
+.an-seg button.on{color:var(--txt)}
+.an-pill{position:absolute;z-index:0;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:7px;
+  background:color-mix(in srgb,var(--txt) 24%,transparent);box-shadow:inset 0 0 0 var(--bw) color-mix(in srgb,var(--txt) 10%,transparent),0 1px 3px rgba(0,0,0,.35);
+  transition:transform .36s var(--ease2)}
+.dp.an.logtab .an-pill{transform:translateX(100%)}
+:root[data-theme="light"] .an-seg{background:rgba(20,23,28,.07)}
+:root[data-theme="light"] .an-pill{background:#fff;box-shadow:0 1px 3px rgba(20,23,28,.18),inset 0 0 0 var(--bw) rgba(20,23,28,.06)}
+.an-cnt{display:none;margin-left:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--acc);color:#fff;font-size:10px;font-weight:600;line-height:16px;vertical-align:1px}
+.an-cnt.show{display:inline-block}
+/* toolbar: + on the left, search / sort / more on the right */
+.an-bar{display:flex;align-items:center;gap:4px;padding:0 8px 8px 6px;border-bottom:var(--bw) solid var(--bd);flex:none}
+.an-ic{width:32px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:none;color:var(--txt);cursor:pointer;transition:background .15s,color .15s}
+.an-ic svg.i{width:21px;height:21px;stroke-width:1.15}
+.an-ic[data-ana="more"] svg.i{width:19px;height:19px}
+.an-ic:hover,.an-ic.on,.an-ic.act{background:var(--hl)}
+/* search field (slides open) */
+.an-find{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;margin:0 12px;padding:0 10px;height:0;overflow:hidden;opacity:0;border-radius:7px;
+  background:var(--pill);color:var(--mut);transition:height .3s var(--ease2),margin .3s var(--ease2),opacity .2s linear;flex:none}
+.dp.an.finding .an-find{height:32px;margin:8px 12px 2px;opacity:1}
+.an-find input{min-width:0;border:0;outline:0;background:none;color:var(--txt);font:inherit;font-size:12.5px}
+.an-find input::placeholder{color:var(--dim)}
+/* body */
+.an-body{position:relative;flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.an-empty{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 22px 64px;max-width:380px}
+.an-empty .an-art{width:88px;height:88px;fill:none;stroke:var(--txt);stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round;margin-bottom:14px;opacity:.92}
+.an-empty p{margin:0 0 16px;color:var(--mut);font-size:14px;line-height:1.45}
+.an-empty.an-none{padding-top:40px}
+.an-cta{border:0;border-radius:7px;padding:8px 13px;background:#fff;color:#0b0b0c;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .18s var(--pop),background .15s}
+.an-cta:hover{background:#e9ebef}.an-cta:active{transform:scale(.97)}
+:root[data-theme="light"] .an-cta{background:var(--txt);color:#fff}
+/* rows */
+.an-list{padding:6px 6px 10px}
+.an-day{padding:10px 8px 4px;color:var(--dim);font-size:11px;font-weight:500;letter-spacing:.02em;text-transform:uppercase}
+.an-row{display:flex;align-items:center;gap:10px;padding:9px 8px 9px 10px;border-radius:6px;cursor:pointer;transition:background .15s}
+.an-row:hover{background:var(--hl)}
+.an-row .adot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.an-row .atx{flex:1;min-width:0}
+.an-row .atx b{display:block;color:var(--txt);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-row .atx small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-row .atx small i{font-style:normal;color:var(--dim)}
+.an-row.off .atx,.an-row.off .adot{opacity:.45}
+.an-row.cur .atx b::after{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--acc);margin-left:7px;vertical-align:middle}
+.an-acts{display:inline-flex;max-width:0;overflow:hidden;opacity:0;transition:max-width .3s var(--ease2),opacity .2s}
+.an-row:hover .an-acts{max-width:48px;opacity:1}
+@media (hover:none){.an-acts{max-width:48px;opacity:1}}
+.an-row time{color:var(--mut);font-size:11.5px;flex:none}
+.an-row.an-log.new{background:color-mix(in srgb,var(--c) 9%,transparent)}
+/* menus opened from the toolbar */
+.menu.an-menu{min-width:220px}
+.menu.an-menu .an-note{cursor:default;font-size:11.5px;color:var(--dim)}
+/* unread count on the rail bell */
+.rail .tb .anbadge{position:absolute;top:3px;right:2px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--acc);color:#fff;font-size:9px;font-weight:600;
+  line-height:14px;text-align:center;transform:scale(0);transition:transform .3s var(--pop);pointer-events:none}
+.rail .tb .anbadge.show{transform:scale(1)}
+
+/* ───────── Icons: Lucide, thin and sharp ─────────
+   Only the glyphs change; every button, bar and panel keeps its size (rail/tools .tb stay 34px, .btn.ic 30px…).
+   Thin hairline stroke + mitred corners and square ends give a crisp, sharp look. */
+svg.i{width:22px;height:22px;stroke-width:1.25;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;shape-rendering:geometricPrecision}
+svg.i.s{width:17px;height:17px;stroke-width:1.4}
+:root[data-theme="light"] svg.i{stroke-width:1.4}
+:root[data-theme="light"] svg.i.s{stroke-width:1.5}
+.tools .tb svg.i,.rail .tb svg.i{width:24px;height:24px}          /* left drawing tools + right rail */
+.cb svg.i,.cb svg.i.s{width:16px;height:16px}                       /* 20px legend buttons: fill them, don't overflow */
+.an-ic svg.i{width:24px;height:24px;stroke-width:1.25}
+.an-ic[data-ana="more"] svg.i{width:22px;height:22px}
+.ck svg{stroke-width:1.8;stroke-linecap:square;stroke-linejoin:miter}

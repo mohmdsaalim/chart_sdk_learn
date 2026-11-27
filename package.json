@@ -1,0 +1,27 @@
+{
+  "name": "chart-sdk",
+  "version": "0.1.0",
+  "description": "Dependency-free canvas chart SDK, ported from chart (1).html",
+  "type": "module",
+  "main": "dist/chart-sdk.esm.js",
+  "module": "dist/chart-sdk.esm.js",
+  "exports": {
+    ".": "./dist/chart-sdk.esm.js",
+    "./terminal": "./dist/chart-terminal.esm.js",
+    "./chart-sdk.css": "./dist/chart-sdk.css"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "extract": "node tools/extract-terminal.mjs",
+    "watch": "node build.mjs --watch",
+    "serve": "npx --yes http-server -c-1 -p 5173 ."
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "lucide-static": "^0.460.0"
+  }
+}
